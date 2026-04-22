@@ -1,0 +1,43 @@
+name: B12 Application Submission
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "Your full name"
+        required: true
+        type: string
+      email:
+        description: "Your email address"
+        required: true
+        type: string
+      resume_link:
+        description: "Public resume/CV URL (PDF, LinkedIn, etc.)"
+        required: true
+        type: string
+      repository_link:
+        description: "Repository URL for this submission"
+        required: true
+        type: string
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Submit application payload to B12
+        env:
+          B12_NAME: ${{ inputs.name }}
+          B12_EMAIL: ${{ inputs.email }}
+          B12_RESUME_LINK: ${{ inputs.resume_link }}
+          B12_REPOSITORY_LINK: ${{ inputs.repository_link }}
+          B12_ACTION_RUN_LINK: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          B12_SIGNING_SECRET: hello-there-from-b12
+        run: python b12_submission/submit.py
